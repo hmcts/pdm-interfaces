@@ -1,6 +1,5 @@
 package uk.gov.hmcts.pdm.publicdisplay.manager.service;
 
-import com.pdm.hb.jpa.EntityManagerUtil;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,6 +19,7 @@ import uk.gov.hmcts.pdm.business.entities.xhbdispmgrschedule.XhbDispMgrScheduleR
 import uk.gov.hmcts.pdm.publicdisplay.common.test.AbstractJUnit;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
  * The Class LocalProxyServiceFinderTest.
@@ -32,6 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 class LocalProxyServiceFinderTest extends AbstractJUnit {
 
     private static final String NOTNULL = "Result is Null";
+    private static final String NOTSAME = "Result is Not Same";
 
     @Mock
     private EntityManager mockEntityManager;
@@ -124,11 +125,10 @@ class LocalProxyServiceFinderTest extends AbstractJUnit {
     }
 
     @Test
-    void testNullEntityManager() {
-        Mockito.mockStatic(EntityManagerUtil.class);
-        Mockito.when(EntityManagerUtil.getEntityManager()).thenReturn(mockEntityManager);
-        XhbCourtSiteRepository result = classUnderTest.getXhbCourtSiteRepository();
-        assertNotNull(result, NOTNULL);
+    void testUsesInjectedEntityManager() {
+        ReflectionTestUtils.setField(classUnderTest, "entityManager", mockEntityManager);
+
+        assertSame(mockEntityManager, classUnderTest.getEntityManager(), NOTSAME);
     }
 
     private void expectEntityManager() {

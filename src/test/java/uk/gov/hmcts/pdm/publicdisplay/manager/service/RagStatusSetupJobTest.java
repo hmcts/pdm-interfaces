@@ -28,6 +28,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.quartz.JobExecutionContext;
+import org.quartz.JobExecutionException;
 import org.quartz.Scheduler;
 import uk.gov.hmcts.pdm.publicdisplay.common.test.AbstractJUnit;
 import uk.gov.hmcts.pdm.publicdisplay.manager.dto.XhibitCourtSiteDto;
@@ -42,6 +43,9 @@ import static org.easymock.EasyMock.expect;
 import static org.easymock.EasyMock.expectLastCall;
 import static org.easymock.EasyMock.replay;
 import static org.easymock.EasyMock.verify;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * The Class DashboardController.
@@ -50,6 +54,10 @@ import static org.easymock.EasyMock.verify;
  */
 @ExtendWith(EasyMockExtension.class)
 class RagStatusSetupJobTest extends AbstractJUnit {
+    
+    private static final String NOT_SAME = "Result is Not Same";
+    private static final String FALSE = "Result is Not False";
+    
     /** The class under test. */
     private RagStatusSetupJob classUnderTest;
 
@@ -118,6 +126,21 @@ class RagStatusSetupJobTest extends AbstractJUnit {
         verify(mockLocalProxyService);
         verify(mockJobExecutionContext);
         verify(mockRagStatusService);
+    }
+
+    @Test
+    void testDatabaseFailureIsNotRefiredImmediately() {
+        final RuntimeException databaseFailure = new RuntimeException("Connection is closed");
+        expect(mockLocalProxyService.getXhibitCourtSitesOrderedByRagStatus())
+            .andThrow(databaseFailure);
+        replay(mockLocalProxyService, mockRagStatusService, mockJobExecutionContext);
+
+        final JobExecutionException result = assertThrows(JobExecutionException.class,
+            () -> classUnderTest.execute(mockJobExecutionContext));
+
+        assertSame(databaseFailure, result.getCause(), NOT_SAME);
+        assertFalse(result.refireImmediately(), FALSE);
+        verify(mockLocalProxyService, mockRagStatusService, mockJobExecutionContext);
     }
 
     /**

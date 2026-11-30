@@ -1,8 +1,8 @@
 package uk.gov.hmcts.pdm.publicdisplay.manager.service;
 
-import com.pdm.hb.jpa.EntityManagerUtil;
 import com.pdm.hb.jpa.RepositoryUtil;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -23,9 +23,9 @@ import java.util.List;
 
 @Component
 @Transactional(readOnly = true, propagation = Propagation.REQUIRED)
-@SuppressWarnings("PMD.NullAssignment")
 public class LocalProxyServiceFinder extends LocalProxyServiceCreator {
 
+    @PersistenceContext
     private EntityManager entityManager;
 
     private XhbCourtSiteRepository xhbCourtSiteRepository;
@@ -43,15 +43,6 @@ public class LocalProxyServiceFinder extends LocalProxyServiceCreator {
      */
     protected static final Logger LOGGER = LoggerFactory.getLogger(LocalProxyServiceFinder.class);
     
-    protected void clearRepositories() {
-        xhbCourtSiteRepository = null;     
-        xhbDispMgrCourtSiteRepository = null;
-        xhbDispMgrScheduleRepository = null;
-        xhbDispMgrLocalProxyRepository = null;
-        xhbDispMgrCduRepository = null;
-    }
-
-
     /**
      * Gets the dashboard urls.
      *
@@ -101,10 +92,6 @@ public class LocalProxyServiceFinder extends LocalProxyServiceCreator {
     }
 
     protected EntityManager getEntityManager() {
-        if (!EntityManagerUtil.isEntityManagerActive(entityManager)) {
-            clearRepositories();
-            entityManager = EntityManagerUtil.getEntityManager();
-        }
         return entityManager;
     }
 
