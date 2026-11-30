@@ -36,9 +36,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import uk.gov.hmcts.pdm.publicdisplay.common.exception.RestException;
+import org.springframework.transaction.support.TransactionTemplate;
 import uk.gov.hmcts.pdm.publicdisplay.common.json.CduStatusJson;
 import uk.gov.hmcts.pdm.publicdisplay.common.json.CourtSiteStatusJson;
 import uk.gov.hmcts.pdm.publicdisplay.common.util.AppConstants;
@@ -53,6 +54,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.function.Supplier;
 
 
 /**
@@ -62,6 +64,7 @@ import java.util.List;
  */
 @Component
 @Transactional(readOnly = true, propagation = Propagation.REQUIRED)
+@SuppressWarnings({"PMD.CouplingBetweenObjects", "PMD.TooManyMethods"})
 public class RagStatusService extends RagStatusRepository implements IRagStatusService {
 
     private static final String METHOD = "Method ";
@@ -99,8 +102,19 @@ public class RagStatusService extends RagStatusRepository implements IRagStatusS
     @Autowired
     private ILocalProxyRestClient localProxyRestClient;
 
+    private TransactionTemplate readTransactionTemplate;
+
+    private TransactionTemplate writeTransactionTemplate;
+
     @Value("${localproxy.communication.enabled}")
     private Boolean localProxyCommunicationEnabled;
+
+    @Autowired
+    void setTransactionManager(final PlatformTransactionManager transactionManager) {
+        readTransactionTemplate = new TransactionTemplate(transactionManager);
+        readTransactionTemplate.setReadOnly(true);
+        writeTransactionTemplate = new TransactionTemplate(transactionManager);
+    }
 
 
     /*
@@ -152,7 +166,8 @@ public class RagStatusService extends RagStatusRepository implements IRagStatusS
 
         // Create a non-durable job which will run once to retrieve the rag status
         final JobDetail job = JobBuilder.newJob(RagStatusJob.class).withIdentity(jobKey)
-            .usingJobData("id", xhibitCourtSite.getId()).build();
+            .usingJobData("id", xhibitCourtSite.getId())
+            .usingJobData("name", xhibitCourtSite.getCourtSiteName()).build();
         final Trigger trigger =
             TriggerBuilder.newTrigger().withIdentity(triggerKey).startAt(startDate).build();
 
@@ -173,8 +188,7 @@ public class RagStatusService extends RagStatusRepository implements IRagStatusS
      * refreshRagStatus (java.lang.Long)
      */
     @Override
-    @Transactional(readOnly = false, propagation = Propagation.REQUIRED,
-        noRollbackFor = RestException.class)
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public void refreshRagStatus(final Long xhibitCourtSiteId) {
         final String methodName = "refreshRagStatus";
         LOGGER.info(THREE_PARAMS, METHOD, methodName, STARTS);
@@ -182,8 +196,13 @@ public class RagStatusService extends RagStatusRepository implements IRagStatusS
         // Refresh the court site status
         LOGGER.info("Fetching court site to refresh rag status with xhibitCourtSiteId: {}",
             xhibitCourtSiteId);
-        final ICourtSite courtSite = getXhbDispMgrCourtSiteRepository()
-            .findByXhibitCourtSiteId(xhibitCourtSiteId.intValue());
+        final ICourtSite courtSite = executeReadTransaction(() ->
+            getXhbDispMgrCourtSiteRepository()
+                .findByXhibitCourtSiteId(xhibitCourtSiteId.intValue()));
+        if (courtSite == null) {
+            throw new IllegalArgumentException(
+                "No court site found for xhibitCourtSiteId " + xhibitCourtSiteId);
+        }
         LOGGER.info("refreshing rag status for {}",
             courtSite.getXhibitCourtSite().getCourtSiteName());
         refreshCourtSiteStatus(courtSite);
@@ -311,9 +330,6 @@ public class RagStatusService extends RagStatusRepository implements IRagStatusS
         String newRagStatus = null;
         CourtSiteStatusJson courtSiteStatus = new CourtSiteStatusJson();
         try {
-            long noOfOperationalCdus = 0L;
-            long noOfOnlineCdus = 0L;
-
             // Get the list of cdus with their latest rag status
             if (localProxyCommunicationEnabled) {
                 courtSiteStatus = localProxyRestClient.getCourtSiteStatus(localProxy);
@@ -330,57 +346,85 @@ public class RagStatusService extends RagStatusRepository implements IRagStatusS
                 courtSiteStatus.setRagStatus(GREENCHAR);
             }
 
-            // Update the local proxy rag status
-            updateLocalProxyStatus(localProxy, courtSiteStatus.getRagStatus().toString(),
-                LocalDateTime.now());
-
-            // Loop through each cdu selected by MacAddress and update the RagStatus
-            for (CduStatusJson cduStatus : courtSiteStatus.getCdus()) {
-                // Get the latest cdu object (as other users may have updated it)
-                final ICduModel cdu =
-                    getXhbDispMgrCduRepository().findByMacAddress(cduStatus.getMacAddress());
-
-                // Only process if the cdu is registered centrally
-                if (cdu != null) {
-                    // Update the rag status of the cdu
-                    updateCduStatus(cdu, cduStatus.getRagStatus(), LocalDateTime.now());
-
-                    // Increment the number of Cdus
-                    if (NOCHAR.equals(cdu.getOfflineIndicator())) {
-                        noOfOnlineCdus += 1;
-                    }
-
-                    // Increment the number of operational cdus
-                    if (NOCHAR.equals(cdu.getOfflineIndicator())
-                        && GREENCHAR.equals(cduStatus.getRagStatus())) {
-                        noOfOperationalCdus += 1;
-                    }
-                } else {
-                    LOGGER.warn(
-                        "{}{} - received a ragstatus for a cdu that is not registered centrally",
-                        METHOD, methodName);
-                }
-            }
-
-            // Calculate the court site RAG status
-            newRagStatus = getCalculatedRagStatus(noOfOperationalCdus, noOfOnlineCdus,
-                ragStatusCourtSiteAmberPercent, ragStatusCourtSiteRedPercent);
-
-            // Update the court site RAG status
-            updateCourtSiteStatus(courtSite, newRagStatus, LocalDateTime.now());
+            final CourtSiteStatusJson statusToPersist = courtSiteStatus;
+            newRagStatus = executeWriteTransaction(
+                () -> persistCourtSiteStatus(courtSite, statusToPersist));
         } finally {
             // If exception prevented refresh of rag status from the local proxy,
             // set everything to red but do NOT update the date as that is used
             // to identify when the rag status was last successfully updated
             // from a successful response from the local proxy
             if (newRagStatus == null) {
-                updateCduStatus(localProxy, REDCHAR, null);
-                updateLocalProxyStatus(localProxy, REDCHAR.toString(), null);
-                updateCourtSiteStatus(courtSite, REDCHAR.toString(), null);
+                executeWriteTransaction(() -> {
+                    updateCduStatus(localProxy, REDCHAR, null);
+                    updateLocalProxyStatus(localProxy, REDCHAR.toString(), null);
+                    updateCourtSiteStatus(courtSite, REDCHAR.toString(), null);
+                    return null;
+                });
             }
         }
 
         LOGGER.info(THREE_PARAMS, METHOD, methodName, ENDS);
+    }
+
+    private String persistCourtSiteStatus(final ICourtSite courtSite,
+        final CourtSiteStatusJson courtSiteStatus) {
+        long noOfOperationalCdus = 0L;
+        long noOfOnlineCdus = 0L;
+        final ILocalProxy localProxy = courtSite.getLocalProxy();
+
+        // Update the local proxy rag status
+        updateLocalProxyStatus(localProxy, courtSiteStatus.getRagStatus().toString(),
+            LocalDateTime.now());
+
+        // Loop through each cdu selected by MacAddress and update the RagStatus
+        for (CduStatusJson cduStatus : courtSiteStatus.getCdus()) {
+            // Get the latest cdu object (as other users may have updated it)
+            final ICduModel cdu =
+                getXhbDispMgrCduRepository().findByMacAddress(cduStatus.getMacAddress());
+
+            // Only process if the cdu is registered centrally
+            if (cdu != null) {
+                // Update the rag status of the cdu
+                updateCduStatus(cdu, cduStatus.getRagStatus(), LocalDateTime.now());
+
+                // Increment the number of Cdus
+                if (NOCHAR.equals(cdu.getOfflineIndicator())) {
+                    noOfOnlineCdus += 1;
+                }
+
+                // Increment the number of operational cdus
+                if (NOCHAR.equals(cdu.getOfflineIndicator())
+                    && GREENCHAR.equals(cduStatus.getRagStatus())) {
+                    noOfOperationalCdus += 1;
+                }
+            } else {
+                LOGGER.warn("received a ragstatus for an unregistered cdu with macAddress {}",
+                    cduStatus.getMacAddress());
+            }
+        }
+
+        // Calculate the court site RAG status
+        final String ragStatus = getCalculatedRagStatus(noOfOperationalCdus, noOfOnlineCdus,
+            ragStatusCourtSiteAmberPercent, ragStatusCourtSiteRedPercent);
+
+        // Update the court site RAG status
+        updateCourtSiteStatus(courtSite, ragStatus, LocalDateTime.now());
+        return ragStatus;
+    }
+
+    private <T> T executeReadTransaction(final Supplier<T> action) {
+        if (readTransactionTemplate == null) {
+            return action.get();
+        }
+        return readTransactionTemplate.execute(status -> action.get());
+    }
+
+    private <T> T executeWriteTransaction(final Supplier<T> action) {
+        if (writeTransactionTemplate == null) {
+            return action.get();
+        }
+        return writeTransactionTemplate.execute(status -> action.get());
     }
 
 }

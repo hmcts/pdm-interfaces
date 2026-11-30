@@ -102,7 +102,8 @@ class RagStatusJobTest extends AbstractJUnit {
         replay(mockJobExecutionContext);
         expect(mockJobDetail.getJobDataMap()).andReturn(mockJobDataMap);
         replay(mockJobDetail);
-        expect(mockJobDataMap.getLong("id")).andReturn(1L);
+        expect(mockJobDataMap.get("id")).andReturn(1L);
+        expect(mockJobDataMap.get("name")).andReturn("Test Court Site");
         replay(mockJobDataMap);
 
         // Mock refresh rag status
@@ -136,7 +137,8 @@ class RagStatusJobTest extends AbstractJUnit {
         replay(mockJobExecutionContext);
         expect(mockJobDetail.getJobDataMap()).andReturn(mockJobDataMap);
         replay(mockJobDetail);
-        expect(mockJobDataMap.getLong("id")).andReturn(1L);
+        expect(mockJobDataMap.get("id")).andReturn(1L);
+        expect(mockJobDataMap.get("name")).andReturn("Test Court Site");
         replay(mockJobDataMap);
 
         // Mock refresh rag status
