@@ -111,9 +111,9 @@ public class RagStatusSetupJob implements Job {
             // CHECKSTYLE:ON
 
             LOGGER.error("failed to create refresh rag status jobs", ex);
-            final JobExecutionException jex = new JobExecutionException(ex);
-            jex.setRefireImmediately(true);
-            throw jex;
+            // Do not retry immediately. A persistent database failure would otherwise keep this
+            // worker in an unbounded, tight retry loop; the cron trigger will run the job again.
+            throw new JobExecutionException(ex, false);
         }
 
         LOGGER.info("execute method ends");
