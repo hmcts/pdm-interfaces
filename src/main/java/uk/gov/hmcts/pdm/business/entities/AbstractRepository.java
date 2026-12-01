@@ -95,7 +95,6 @@ public abstract class AbstractRepository<T extends AbstractDao> {
         if (isSpringManagedEntityManager()) {
             LOG.debug("Update() using Spring-managed transaction");
             T mergedDao = getEntityManager().merge(dao);
-            mergedDao.setVersion(mergedDao.getVersion() != null ? mergedDao.getVersion() + 1 : 1);
             return Optional.of(mergedDao);
         }
         try (EntityManager localEntityManager = getEntityManager()) {
