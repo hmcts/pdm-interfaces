@@ -33,6 +33,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.quartz.Scheduler;
 import org.quartz.Trigger;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionStatus;
 import uk.gov.hmcts.pdm.business.entities.xhbdispmgrcdu.XhbDispMgrCduRepository;
 import uk.gov.hmcts.pdm.business.entities.xhbdispmgrcourtsite.XhbDispMgrCourtSiteRepository;
 import uk.gov.hmcts.pdm.business.entities.xhbdispmgrlocalproxy.XhbDispMgrLocalProxyRepository;
@@ -58,6 +60,9 @@ import java.util.Set;
 
 import static org.easymock.EasyMock.createMock;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
  * The Class RagStatusServiceTest.
@@ -65,7 +70,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  * @author boparaij
  */
 @ExtendWith(EasyMockExtension.class)
-@SuppressWarnings("PMD.CouplingBetweenObjects")
+@SuppressWarnings({"PMD.CouplingBetweenObjects", "PMD.ExcessiveImports"})
 abstract class RagStatusServiceTestBase extends AbstractJUnit {
     /** The Constant XHIBIT_COURT_SITE_ID. */
     protected static final Long XHIBIT_COURT_SITE_ID = 1L;
@@ -156,6 +161,12 @@ abstract class RagStatusServiceTestBase extends AbstractJUnit {
         mockScheduler = createMock(Scheduler.class);
         mockTrigger = createMock(Trigger.class);
         mockEntityManager = createMock(EntityManager.class);
+
+        final PlatformTransactionManager transactionManager =
+            mock(PlatformTransactionManager.class);
+        when(transactionManager.getTransaction(any()))
+            .thenReturn(mock(TransactionStatus.class));
+        ((RagStatusService) classUnderTest).setTransactionManager(transactionManager);
 
         // Map the mock to the class under tests called class
         ReflectionTestUtils.setField(classUnderTest, "xhbDispMgrCduRepository", mockCduRepo);

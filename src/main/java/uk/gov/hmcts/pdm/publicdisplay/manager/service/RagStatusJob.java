@@ -32,6 +32,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import uk.gov.hmcts.pdm.publicdisplay.manager.service.api.IRagStatusService;
 
+import java.util.Map;
 
 
 /**
@@ -77,15 +78,20 @@ public class RagStatusJob implements Job {
     public void execute(final JobExecutionContext context) throws JobExecutionException {
         LOGGER.info("execute method starts");
 
+        Long xhibitCourtSiteId = null;
+        String courtSiteName = null;
         try {
-            final Long xhibitCourtSiteId = context.getJobDetail().getJobDataMap().getLong("id");
+            final Map<String, Object> jobDataMap = context.getJobDetail().getJobDataMap();
+            xhibitCourtSiteId = ((Number) jobDataMap.get("id")).longValue();
+            courtSiteName = (String) jobDataMap.get("name");
             ragStatusService.refreshRagStatus(xhibitCourtSiteId);
 
             // CHECKSTYLE:OFF Quartz requires that jobs only throw a JobExecutionException
         } catch (final Exception ex) {
             // CHECKSTYLE:ON
 
-            LOGGER.error("failed to refresh rag status", ex);
+            LOGGER.error("failed to refresh rag status for courtSiteId {} ({})",
+                xhibitCourtSiteId, courtSiteName, ex);
             final JobExecutionException jex = new JobExecutionException(ex);
             jex.setUnscheduleAllTriggers(true);
             throw jex;

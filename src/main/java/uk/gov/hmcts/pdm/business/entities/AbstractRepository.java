@@ -6,6 +6,7 @@ import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.orm.jpa.EntityManagerProxy;
 
 import java.util.List;
 import java.util.Optional;
@@ -63,6 +64,11 @@ public abstract class AbstractRepository<T extends AbstractDao> {
      * @param dao T
      */
     public void save(T dao) {
+        if (isSpringManagedEntityManager()) {
+            LOG.debug("Save() using Spring-managed transaction");
+            getEntityManager().persist(dao);
+            return;
+        }
         try (EntityManager localEntityManager = getEntityManager()) {
             try {
                 LOG.debug("Save()");
@@ -86,6 +92,12 @@ public abstract class AbstractRepository<T extends AbstractDao> {
      * @return dao
      */
     public Optional<T> update(T dao) {
+        if (isSpringManagedEntityManager()) {
+            LOG.debug("Update() using Spring-managed transaction");
+            T mergedDao = getEntityManager().merge(dao);
+            mergedDao.setVersion(mergedDao.getVersion() != null ? mergedDao.getVersion() + 1 : 1);
+            return Optional.of(mergedDao);
+        }
         try (EntityManager localEntityManager = getEntityManager()) {
             try {
                 LOG.debug("Update()");
@@ -111,6 +123,11 @@ public abstract class AbstractRepository<T extends AbstractDao> {
      * @param dao Optional
      */
     public void delete(Optional<T> dao) {
+        if (isSpringManagedEntityManager()) {
+            LOG.debug("delete() using Spring-managed transaction");
+            dao.ifPresent(value -> getEntityManager().remove(getEntityManager().merge(value)));
+            return;
+        }
         try (EntityManager localEntityManager = getEntityManager()) {
             try {
                 LOG.debug("delete()");
@@ -141,5 +158,9 @@ public abstract class AbstractRepository<T extends AbstractDao> {
 
     public void clearEntityManager() {
         getEntityManager().clear();
+    }
+
+    private boolean isSpringManagedEntityManager() {
+        return getEntityManager() instanceof EntityManagerProxy;
     }
 }

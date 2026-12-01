@@ -332,7 +332,9 @@ class RagStatusUpdateServiceTest extends RagStatusOverallTest {
         // Assert fixed job and trigger details
         assertEquals("ragStatusJob_" + id, jobDetail.getKey().getName(), NOT_EQUAL);
         assertEquals(id, jobDetail.getJobDataMap().get("id"), NOT_EQUAL);
+        assertEquals("Court 1", jobDetail.getJobDataMap().get("name"), NOT_EQUAL);
         assertEquals("ragStatusTrigger_" + id, trigger.getKey().getName(), NOT_EQUAL);
+        assertEquals(Trigger.DEFAULT_PRIORITY, trigger.getPriority(), NOT_EQUAL);
 
         // Assert start date which can only be a range check because the start
         // date can be set by the job to be "now" and so we can only test the

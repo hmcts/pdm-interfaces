@@ -1,8 +1,7 @@
 package uk.gov.hmcts.pdm.publicdisplay.manager.service;
 
-import com.pdm.hb.jpa.EntityManagerUtil;
-import com.pdm.hb.jpa.RepositoryUtil;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import uk.gov.hmcts.pdm.business.entities.xhbdispmgrcdu.XhbDispMgrCduRepository;
 import uk.gov.hmcts.pdm.business.entities.xhbdispmgrcourtsite.XhbDispMgrCourtSiteRepository;
 import uk.gov.hmcts.pdm.business.entities.xhbdispmgrlocalproxy.XhbDispMgrLocalProxyRepository;
@@ -10,6 +9,7 @@ import uk.gov.hmcts.pdm.business.entities.xhbdispmgrlocalproxy.XhbDispMgrLocalPr
 @SuppressWarnings("PMD.NullAssignment")
 public class RagStatusRepository {
 
+    @PersistenceContext
     private EntityManager entityManager;
 
     private XhbDispMgrCduRepository xhbDispMgrCduRepository;
@@ -19,10 +19,6 @@ public class RagStatusRepository {
     private XhbDispMgrLocalProxyRepository xhbDispMgrLocalProxyRepository;
 
     protected EntityManager getEntityManager() {
-        if (!EntityManagerUtil.isEntityManagerActive(entityManager)) {
-            clearRepositories();
-            entityManager = EntityManagerUtil.getEntityManager();
-        }
         return entityManager;
     }
     
@@ -33,24 +29,18 @@ public class RagStatusRepository {
     }
 
     protected XhbDispMgrCourtSiteRepository getXhbDispMgrCourtSiteRepository() {
-        if (!RepositoryUtil.isRepositoryActive(xhbDispMgrCourtSiteRepository)) {
-            xhbDispMgrCourtSiteRepository = new XhbDispMgrCourtSiteRepository(getEntityManager());
-        }
-        return xhbDispMgrCourtSiteRepository;
+        return xhbDispMgrCourtSiteRepository != null ? xhbDispMgrCourtSiteRepository
+            : new XhbDispMgrCourtSiteRepository(getEntityManager());
     }
 
     protected XhbDispMgrCduRepository getXhbDispMgrCduRepository() {
-        if (!RepositoryUtil.isRepositoryActive(xhbDispMgrCduRepository)) {
-            xhbDispMgrCduRepository = new XhbDispMgrCduRepository(getEntityManager());
-        }
-        return xhbDispMgrCduRepository;
+        return xhbDispMgrCduRepository != null ? xhbDispMgrCduRepository
+            : new XhbDispMgrCduRepository(getEntityManager());
     }
 
     protected XhbDispMgrLocalProxyRepository getXhbDispMgrLocalProxyRepository() {
-        if (!RepositoryUtil.isRepositoryActive(xhbDispMgrLocalProxyRepository)) {
-            xhbDispMgrLocalProxyRepository = new XhbDispMgrLocalProxyRepository(getEntityManager());
-        }
-        return xhbDispMgrLocalProxyRepository;
+        return xhbDispMgrLocalProxyRepository != null ? xhbDispMgrLocalProxyRepository
+            : new XhbDispMgrLocalProxyRepository(getEntityManager());
     }
 
 }
