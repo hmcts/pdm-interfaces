@@ -39,6 +39,7 @@ import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.orm.jpa.EntityManagerProxy;
 import org.springframework.test.util.ReflectionTestUtils;
 import uk.gov.hmcts.pdm.business.entities.xhbcourtsite.XhbCourtSiteDao;
 import uk.gov.hmcts.pdm.business.entities.xhbcourtsite.XhbCourtSiteRepository;
@@ -108,7 +109,8 @@ class XhbDispMgrCourtSiteRepositoryTest extends AbstractJUnit {
     @BeforeEach
     public void setup() {
         InitializationService.getInstance().setEntityManagerFactory(mockEntityManagerFactory);
-        mockEntityManager = Mockito.mock(EntityManager.class);
+        mockEntityManager = Mockito.mock(EntityManager.class,
+            Mockito.withSettings().extraInterfaces(EntityManagerProxy.class));
         classUnderTest = new XhbDispMgrCourtSiteRepository(mockEntityManager);
         Mockito.mockStatic(EntityManagerUtil.class);
         // Set the class variables
@@ -211,6 +213,8 @@ class XhbDispMgrCourtSiteRepositoryTest extends AbstractJUnit {
                 .createNamedQuery("XHB_DISP_MGR_COURT_SITE.findByXhibitCourtSiteId"))
             .thenReturn(mockQuery);
         Mockito.when(mockQuery.getResultList()).thenReturn(xhbDispMgrCourtSiteDaoArray);
+        Mockito.when(mockEntityManager.merge(Mockito.any(XhbDispMgrCourtSiteDao.class)))
+            .thenAnswer(invocation -> invocation.getArgument(0));
 
         // Perform the test
         boolean result = false;
@@ -223,6 +227,8 @@ class XhbDispMgrCourtSiteRepositoryTest extends AbstractJUnit {
 
         // Verify
         assertTrue(result, TRUE);
+        Mockito.verify(mockEntityManager).merge(xhbDispMgrCourtSiteDaoArray.get(0));
+        Mockito.verify(mockEntityManager, Mockito.never()).clear();
     }
 
     private ILocalProxy getDummyLocalProxy() {
