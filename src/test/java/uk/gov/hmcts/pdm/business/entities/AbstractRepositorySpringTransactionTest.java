@@ -9,6 +9,7 @@ import uk.gov.hmcts.pdm.business.entities.xhbconfigprop.XhbConfigPropRepository;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -41,12 +42,12 @@ class AbstractRepositorySpringTransactionTest {
     void shouldUpdateUsingSpringManagedEntityManager() {
         final XhbConfigPropDao mergedDao = mock(XhbConfigPropDao.class);
         when(entityManager.merge(dao)).thenReturn(mergedDao);
-        when(mergedDao.getVersion()).thenReturn(2);
 
         final Optional<XhbConfigPropDao> result = repository.update(dao);
 
         assertSame(mergedDao, result.orElseThrow(), "Updated DAO is not equal");
-        verify(mergedDao).setVersion(3);
+        verify(mergedDao, never()).getVersion();
+        verify(mergedDao, never()).setVersion(anyInt());
         verify(entityManager, never()).close();
     }
 
