@@ -24,6 +24,7 @@
 package uk.gov.hmcts.pdm.publicdisplay.manager.web.dashboard;
 
 import org.apache.commons.lang.StringUtils;
+import org.jasypt.exceptions.EncryptionOperationNotPossibleException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,7 +41,7 @@ import uk.gov.hmcts.pdm.publicdisplay.common.exception.RestException;
 import uk.gov.hmcts.pdm.publicdisplay.common.util.AppConstants;
 import uk.gov.hmcts.pdm.publicdisplay.manager.dto.DashboardCourtSiteDto;
 import uk.gov.hmcts.pdm.publicdisplay.manager.dto.XhibitCourtSiteDto;
-import uk.gov.hmcts.pdm.publicdisplay.manager.security.EncryptedFormat;
+import uk.gov.hmcts.pdm.publicdisplay.manager.security.EncryptDecryptUtility;
 import uk.gov.hmcts.pdm.publicdisplay.manager.service.api.ILocalProxyService;
 import uk.gov.hmcts.pdm.publicdisplay.manager.service.api.IRagStatusService;
 import uk.gov.hmcts.pdm.publicdisplay.manager.util.ViewUtil;
@@ -93,6 +94,8 @@ public class DashboardController {
 
     private static final Character REDCHAR = AppConstants.RED_CHAR;
 
+    private static final String MAC_ADDRESS_REGEX = "(?i)^([0-9a-f]{2}:){5}[0-9a-f]{2}$";
+
 
     /** The rag status reload interval. */
     @Value("#{applicationConfiguration.ragStatusReloadInterval}")
@@ -132,7 +135,7 @@ public class DashboardController {
         method = RequestMethod.GET, produces = "application/json")
     @ResponseBody
     public DashboardCourtSiteDto courtSite(
-        @PathVariable("xhibitCourtSiteId") @EncryptedFormat final Long xhibitCourtSiteId,
+        @PathVariable("xhibitCourtSiteId") final Long xhibitCourtSiteId,
         @RequestParam(value = "refresh", defaultValue = "false") final boolean refreshStatus) {
         // Refresh the rag statuses of the court site
         if (refreshStatus) {
@@ -150,21 +153,27 @@ public class DashboardController {
     /**
      * Search cdu.
      *
-     * @param cduSearchCommand the cdu search command
+     * @param dashboardSearchCommand the raw dashboard search command
      * @param redirectAttrs the redirect attrs
      * @return the string
      */
     @RequestMapping(value = MAPPING_VIEW_SEARCH, method = RequestMethod.POST)
-    public String search(final CduSearchCommand cduSearchCommand,
+    public String search(final DashboardSearchCommand dashboardSearchCommand,
         final RedirectAttributes redirectAttrs) {
         final String methodName = "search";
         LOGGER.info(THREE_PARAMS, METHOD, methodName, STARTS);
 
-        String viewName;
+        // Convert raw dashboard values into the existing command used by the management page.
+        final CduSearchCommand cduSearchCommand = new CduSearchCommand();
+        cduSearchCommand.setXhibitCourtSiteId(dashboardSearchCommand.getXhibitCourtSiteId());
+        cduSearchCommand.setSelectedMacAddress(
+            getRawMacAddress(dashboardSearchCommand.getSelectedMacAddress()));
 
         // Request Attributes for the request mapping in the cdus controller
         redirectAttrs.addAttribute("dashboardSearch", "true");
 
+        String viewName;
+        
         // Determine which view we are redirecting to
         if (StringUtils.isBlank(cduSearchCommand.getSelectedMacAddress())) {
             final LocalProxySearchCommand localProxySearchCommand = new LocalProxySearchCommand();
@@ -186,6 +195,25 @@ public class DashboardController {
         // Return the model
         LOGGER.info(THREE_PARAMS, METHOD, methodName, ENDS);
         return ViewUtil.getRedirectViewName(viewName);
+    }
+
+    /**
+     * Converts the dashboard CDU identifier to the raw MAC address used by CDU services. Raw MAC
+     * addresses are retained for compatibility with existing dashboard requests.
+     *
+     * @param selectedMacAddress the raw or encrypted MAC address
+     * @return the raw MAC address
+     */
+    private String getRawMacAddress(final String selectedMacAddress) {
+        if (StringUtils.isBlank(selectedMacAddress)
+            || selectedMacAddress.matches(MAC_ADDRESS_REGEX)) {
+            return selectedMacAddress;
+        }
+        try {
+            return EncryptDecryptUtility.INSTANCE.decryptData(selectedMacAddress);
+        } catch (EncryptionOperationNotPossibleException | IllegalArgumentException ex) {
+            return selectedMacAddress;
+        }
     }
 
     /**

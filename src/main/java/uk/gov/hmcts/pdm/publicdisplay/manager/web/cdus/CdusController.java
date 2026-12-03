@@ -23,6 +23,7 @@
 
 package uk.gov.hmcts.pdm.publicdisplay.manager.web.cdus;
 
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.ByteArrayResource;
@@ -68,10 +69,42 @@ public class CdusController extends CduRegistrationController {
 
         // Set the model and view for the cdu search
         setModelForCduSearch(cduSearchCommand, result, model, false);
+
+        loadDashboardCdu(cduSearchCommand, result, model);
         model.addObject(COMMAND, cduSearchCommand);
 
         LOGGER.info(THREE_PARAMS, METHOD, methodName, ENDS);
         return model;
+    }
+
+    /**
+     * Loads the CDU selected by a dashboard link, when one was supplied.
+     *
+     * @param cduSearchCommand the CDU search command
+     * @param result the binding result
+     * @param model the model
+     */
+    private void loadDashboardCdu(final CduSearchCommand cduSearchCommand,
+        final BindingResult result, final ModelAndView model) {
+        if (result.hasErrors() || StringUtils.isBlank(cduSearchCommand.getSelectedMacAddress())) {
+            return;
+        }
+
+        cduSearchSelectedValidator.validate(cduSearchCommand, result);
+        if (result.hasErrors()) {
+            return;
+        }
+
+        final CduDto cdu = populateSelectedCduInPageStateHolder(
+            cduSearchCommand.getSelectedMacAddress());
+        if (cdu == null) {
+            return;
+        }
+
+        cduSearchCommand.setCourtSiteId(cdu.getCourtSiteId());
+        cduSearchCommand.setIpAddress(cdu.getIpAddress());
+        cduSearchCommand.setSelectedMacAddress(cdu.getMacAddress());
+        model.addObject(CDU, cdu);
     }
 
     /**

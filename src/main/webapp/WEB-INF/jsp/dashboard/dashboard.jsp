@@ -142,7 +142,6 @@
 													</c:choose>
 
 												    <c:set var="courtSiteId"><spring:eval expression="courtSite.id"/></c:set>
-												    <c:set var="courtSiteIdentifier"><spring:eval expression="courtSite.identifier"/></c:set>
 
 											   		<div id="header<c:out value="${courtSiteId}"/>" class="panel ${panelStyle}">
 														<div class="panel-heading">
@@ -151,7 +150,7 @@
 															</h4>
 														</div> <!-- end of panel heading -->
 
-														<div id="detail<c:out value="${courtSiteId}"/>" class="panel-collapse collapse" data-search-court-site="${courtSiteIdentifier}">
+														<div id="detail<c:out value="${courtSiteId}"/>" class="panel-collapse collapse">
 															<div class="panel-body">
 													    		<!-- dynamic cdu list is created here --
 																<ul class="list-unstyled m-bottom-0">
