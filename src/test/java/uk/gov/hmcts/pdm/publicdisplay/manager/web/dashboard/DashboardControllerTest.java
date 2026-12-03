@@ -39,11 +39,9 @@ import uk.gov.hmcts.pdm.publicdisplay.manager.dto.DashboardCourtSiteDto;
 import uk.gov.hmcts.pdm.publicdisplay.manager.dto.XhibitCourtSiteDto;
 import uk.gov.hmcts.pdm.publicdisplay.manager.service.LocalProxyService;
 import uk.gov.hmcts.pdm.publicdisplay.manager.service.RagStatusService;
-import uk.gov.hmcts.pdm.publicdisplay.manager.web.cdus.CduSearchCommand;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import static org.easymock.EasyMock.createMock;
 import static org.easymock.EasyMock.expect;
@@ -185,7 +183,12 @@ abstract class DashboardControllerTest extends AbstractJUnit {
         assertViewName(results, viewNameCdus);
         assertEquals("true", results.getModelAndView().getModelMap().get("dashboardSearch"),
             NOT_EQUAL);
-        assertCduSearchCommand(results.getFlashMap(), XHIBIT_COURT_SITE_ID, MACADDRESS);
+        assertEquals(XHIBIT_COURT_SITE_ID.toString(),
+            results.getModelAndView().getModelMap().get("dashboardXhibitCourtSiteId"),
+            NOT_EQUAL);
+        assertEquals(MACADDRESS,
+            results.getModelAndView().getModelMap().get("dashboardSelectedMacAddress"),
+            NOT_EQUAL);
     }
 
     /**
@@ -269,20 +272,4 @@ abstract class DashboardControllerTest extends AbstractJUnit {
         return cdus;
     }
 
-    /**
-     * Assert cdu search command.
-     *
-     * @param flashMap the flash map
-     * @param xhibitCourtSiteId the xhibit court site id
-     * @param macAddress the mac address
-     */
-    protected void assertCduSearchCommand(final Map flashMap, final Long xhibitCourtSiteId,
-        final String macAddress) {
-        final Object searchCommand = flashMap.get("cduSearchCommand");
-        assertTrue(searchCommand instanceof CduSearchCommand, FALSE);
-        assertEquals(((CduSearchCommand) searchCommand).getXhibitCourtSiteId(), xhibitCourtSiteId,
-            NOT_EQUAL);
-        assertEquals(((CduSearchCommand) searchCommand).getSelectedMacAddress(), macAddress,
-            NOT_EQUAL);
-    }
 }

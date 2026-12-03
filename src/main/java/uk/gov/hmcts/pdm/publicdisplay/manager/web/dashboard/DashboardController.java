@@ -45,8 +45,6 @@ import uk.gov.hmcts.pdm.publicdisplay.manager.security.EncryptDecryptUtility;
 import uk.gov.hmcts.pdm.publicdisplay.manager.service.api.ILocalProxyService;
 import uk.gov.hmcts.pdm.publicdisplay.manager.service.api.IRagStatusService;
 import uk.gov.hmcts.pdm.publicdisplay.manager.util.ViewUtil;
-import uk.gov.hmcts.pdm.publicdisplay.manager.web.cdus.CduSearchCommand;
-import uk.gov.hmcts.pdm.publicdisplay.manager.web.proxies.LocalProxySearchCommand;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -163,31 +161,21 @@ public class DashboardController {
         final String methodName = "search";
         LOGGER.info(THREE_PARAMS, METHOD, methodName, STARTS);
 
-        // Convert raw dashboard values into the existing command used by the management page.
-        final CduSearchCommand cduSearchCommand = new CduSearchCommand();
-        cduSearchCommand.setXhibitCourtSiteId(dashboardSearchCommand.getXhibitCourtSiteId());
-        cduSearchCommand.setSelectedMacAddress(
-            getRawMacAddress(dashboardSearchCommand.getSelectedMacAddress()));
-
-        // Request Attributes for the request mapping in the cdus controller
+        // Pass the raw values as redirect parameters so the next request is stateless.
         redirectAttrs.addAttribute("dashboardSearch", "true");
+        redirectAttrs.addAttribute("dashboardXhibitCourtSiteId",
+            dashboardSearchCommand.getXhibitCourtSiteId());
 
         String viewName;
-        
+
         // Determine which view we are redirecting to
-        if (StringUtils.isBlank(cduSearchCommand.getSelectedMacAddress())) {
-            final LocalProxySearchCommand localProxySearchCommand = new LocalProxySearchCommand();
-            localProxySearchCommand.setXhibitCourtSiteId(cduSearchCommand.getXhibitCourtSiteId());
-
-            // Model Attributes for the method parameters in the local proxy controller
-            redirectAttrs.addFlashAttribute("localProxySearchCommand", localProxySearchCommand);
-
+        final String selectedMacAddress = getRawMacAddress(
+            dashboardSearchCommand.getSelectedMacAddress());
+        if (StringUtils.isBlank(selectedMacAddress)) {
             // Search for a Local Proxy
             viewName = VIEW_NAME_LOCAL_PROXY;
         } else {
-            // Model Attributes for the method parameters in the cdus controller
-            redirectAttrs.addFlashAttribute("cduSearchCommand", cduSearchCommand);
-
+            redirectAttrs.addAttribute("dashboardSelectedMacAddress", selectedMacAddress);
             // Search for a CDU
             viewName = VIEW_NAME_CDUS;
         }

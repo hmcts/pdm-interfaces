@@ -6,7 +6,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MvcResult;
 import uk.gov.hmcts.pdm.publicdisplay.common.exception.RestException;
 import uk.gov.hmcts.pdm.publicdisplay.manager.dto.DashboardCourtSiteDto;
-import uk.gov.hmcts.pdm.publicdisplay.manager.web.proxies.LocalProxySearchCommand;
 
 import static org.easymock.EasyMock.expect;
 import static org.easymock.EasyMock.expectLastCall;
@@ -14,7 +13,6 @@ import static org.easymock.EasyMock.replay;
 import static org.easymock.EasyMock.verify;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 /**
@@ -121,10 +119,9 @@ class DashboardControllerCourtSiteTest extends DashboardControllerTest {
         assertEquals("true", results.getModelAndView().getModelMap().get("dashboardSearch"),
             NOT_EQUAL);
 
-        final Object searchCommand = results.getFlashMap().get("localProxySearchCommand");
-        assertTrue(searchCommand instanceof LocalProxySearchCommand, FALSE);
-        assertEquals(XHIBIT_COURT_SITE_ID,
-            ((LocalProxySearchCommand) searchCommand).getXhibitCourtSiteId(), NOT_EQUAL);
+        assertEquals(XHIBIT_COURT_SITE_ID.toString(),
+            results.getModelAndView().getModelMap().get("dashboardXhibitCourtSiteId"),
+            NOT_EQUAL);
     }
 
     /**
@@ -144,8 +141,12 @@ class DashboardControllerCourtSiteTest extends DashboardControllerTest {
                 .andReturn();
 
             assertViewName(results, viewNameCdus);
-            assertCduSearchCommand(results.getFlashMap(), XHIBIT_COURT_SITE_ID,
-                invalidIdentifier);
+            assertEquals(XHIBIT_COURT_SITE_ID.toString(),
+                results.getModelAndView().getModelMap().get("dashboardXhibitCourtSiteId"),
+                NOT_EQUAL);
+            assertEquals(invalidIdentifier,
+                results.getModelAndView().getModelMap().get("dashboardSelectedMacAddress"),
+                NOT_EQUAL);
         } finally {
             SecurityContextHolder.clearContext();
         }

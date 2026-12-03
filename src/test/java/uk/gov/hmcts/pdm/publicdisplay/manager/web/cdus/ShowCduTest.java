@@ -224,9 +224,11 @@ abstract class ShowCduTest extends TestCdus {
         expectCduSearchSelectedValidator(capturedCommand, capturedErrors, true);
 
         // Perform the test
-        final MvcResult results = mockMvc.perform(get(mappingNameCdusUrl).param("dashboardSearch", "true")
-            .param(SELECTED_MAC_ADDRESS, cdu.getMacAddress())
-            .param(XHIBIT_COURTSITE_ID, cdu.getXhibitCourtSiteId().toString())).andReturn();
+        final MvcResult results = mockMvc.perform(get(mappingNameCdusUrl)
+            .param("dashboardSearch", "true")
+            .param("dashboardSelectedMacAddress", cdu.getMacAddress())
+            .param("dashboardXhibitCourtSiteId", cdu.getXhibitCourtSiteId().toString()))
+            .andReturn();
 
         // Assert that the objects are as expected
         assertViewName(results, viewNameCdus);
@@ -279,9 +281,11 @@ abstract class ShowCduTest extends TestCdus {
         replay(mockCduService);
 
         // Perform the test
-        final MvcResult results = mockMvc.perform(get(mappingNameCdusUrl).param("dashboardSearch", "true")
-            .param(SELECTED_MAC_ADDRESS, cdu.getMacAddress())
-            .param(XHIBIT_COURTSITE_ID, cdu.getXhibitCourtSiteId().toString())).andReturn();
+        final MvcResult results = mockMvc.perform(get(mappingNameCdusUrl)
+            .param("dashboardSearch", "true")
+            .param("dashboardSelectedMacAddress", cdu.getMacAddress())
+            .param("dashboardXhibitCourtSiteId", cdu.getXhibitCourtSiteId().toString()))
+            .andReturn();
 
         // Assert that the objects are as expected
         assertViewName(results, viewNameCdus);
@@ -324,9 +328,11 @@ abstract class ShowCduTest extends TestCdus {
         replay(mockCduService);
 
         // Perform the test
-        final MvcResult results = mockMvc.perform(get(mappingNameCdusUrl).param("dashboardSearch", "true")
-            .param(SELECTED_MAC_ADDRESS, cdu.getMacAddress())
-            .param(XHIBIT_COURTSITE_ID, cdu.getXhibitCourtSiteId().toString())).andReturn();
+        final MvcResult results = mockMvc.perform(get(mappingNameCdusUrl)
+            .param("dashboardSearch", "true")
+            .param("dashboardSelectedMacAddress", cdu.getMacAddress())
+            .param("dashboardXhibitCourtSiteId", cdu.getXhibitCourtSiteId().toString()))
+            .andReturn();
 
         // Assert that the objects are as expected
         assertViewName(results, viewNameCdus);

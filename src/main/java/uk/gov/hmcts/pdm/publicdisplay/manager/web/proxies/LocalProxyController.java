@@ -385,10 +385,13 @@ public class LocalProxyController extends LocalProxyPageStateSetter {
     @RequestMapping(value = MAPPING_VIEW_LOCAL_PROXY, method = RequestMethod.GET,
         params = "dashboardSearch")
     public ModelAndView viewLocalProxyFromDashboard(
-        @Valid final LocalProxySearchCommand localProxySearchCommand, final BindingResult result,
+        final LocalProxySearchCommand localProxySearchCommand, final BindingResult result,
+        @RequestParam("dashboardXhibitCourtSiteId") final Long xhibitCourtSiteId,
         final ModelAndView model) {
         final String methodName = "viewLocalProxyFromDashboard";
         LOGGER.info(THREE_PARAMS, METHOD, methodName, STARTS);
+
+        localProxySearchCommand.setXhibitCourtSiteId(xhibitCourtSiteId);
 
         // Ensure the search command is the latest
         localProxyPageStateHolder.setLocalProxySearchCommand(localProxySearchCommand);
