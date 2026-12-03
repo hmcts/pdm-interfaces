@@ -10,8 +10,20 @@ $(document).ready(function () {
 	
 	/* Page Initialization Start */
 	btnHandler();
+	selectDashboardCdu();
 	
 	/* Page Initialization End */
+
+	/* Select the CDU passed from the dashboard after the encrypted option values have been rendered. */
+	function selectDashboardCdu() {
+		var selectedMacAddress = $('#cduSearchResults').attr('data-selected-mac-address');
+		if (selectedMacAddress) {
+			$('#selectCdu option').filter(function() {
+				return $(this).attr('data-macaddress') === selectedMacAddress;
+			}).prop('selected', true);
+			btnHandler();
+		}
+	}
 	
 	/* Event Handlers Start */
 	

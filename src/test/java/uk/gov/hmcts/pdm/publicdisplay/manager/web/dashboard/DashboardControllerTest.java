@@ -67,7 +67,7 @@ abstract class DashboardControllerTest extends AbstractJUnit {
     protected static final Long XHIBIT_COURT_SITE_ID = 1L;
 
     /** The Constant MACADDRESS. */
-    protected static final String MACADDRESS = "MACADDRESS";
+    protected static final String MACADDRESS = "00:11:22:33:44:55";
 
     protected static final String NOT_EQUAL = "Not equal";
 

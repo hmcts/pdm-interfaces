@@ -163,7 +163,6 @@ $(document).ready(function () {
 		var outerUl = $(document.createElement('ul')).attr('class','list-unstyled m-bottom-0').appendTo(div);
 		var styleLine = $(document.createElement('li')).appendTo(outerUl);
 		var innerUl = $(document.createElement('ul')).attr('type','none').attr('class','p-left-10').appendTo(styleLine);
-		var searchCourtSite = $('#detail' + courtSite).attr('data-search-court-site');
         
        	// Set the local proxy status variables
 		var localProxyLineStatus = 'text-success';
@@ -184,7 +183,7 @@ $(document).ready(function () {
 
 		// Add the text
 		var localProxyOutput = $(document.createElement('a')).attr('href','#').appendTo(localProxyLine);
-		localProxyOutput.attr('data-search-1',searchCourtSite);
+		localProxyOutput.attr('data-search-1',courtSite);
 		localProxyOutput.text(" Local Proxy ");
 
 		// Create the html for the CDUs
@@ -208,8 +207,8 @@ $(document).ready(function () {
 
 			// Add the text
 			var cduOutput = $(document.createElement('a')).attr('href','#').appendTo(cduLine);
-			cduOutput.attr('data-search-1',searchCourtSite);
-			cduOutput.attr('data-search-2',cdu.identifier);	
+			cduOutput.attr('data-search-1',courtSite);
+			cduOutput.attr('data-search-2',cdu.identifier);
 			var cduLabel = " " + cdu.cduNumber + " - " + cdu.location + " ";
 			if (cdu.offlineIndicator == 'Y') {
 				cduLabel += "(Known Offline)";

@@ -135,7 +135,7 @@
 								Search has been performed so render our cdulist as a drop down
 							--%>
 							<c:if test="${cduList != null}">
-								<div id="cduSearchResults">
+								<div id="cduSearchResults" data-selected-mac-address="<c:out value="${cduSearchCommand.selectedMacAddress}"/>">
 									<c:choose>
 										<c:when test="${not empty cduList}">
 											<%-- Bind to the id of the cdu we want --%>

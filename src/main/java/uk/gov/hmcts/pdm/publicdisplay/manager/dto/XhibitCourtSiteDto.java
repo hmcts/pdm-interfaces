@@ -23,8 +23,6 @@
 
 package uk.gov.hmcts.pdm.publicdisplay.manager.dto;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import uk.gov.hmcts.pdm.publicdisplay.manager.security.EncryptDecryptUtility;
 import uk.gov.hmcts.pdm.publicdisplay.manager.security.EncryptedFormat;
 
 import java.io.Serializable;
@@ -36,8 +34,6 @@ import java.io.Serializable;
  *
  */
 public class XhibitCourtSiteDto implements Serializable {
-
-    private static final EncryptDecryptUtility INSTANCE = EncryptDecryptUtility.INSTANCE;
     
     /**
      * Default serialVersionUID.
@@ -77,16 +73,6 @@ public class XhibitCourtSiteDto implements Serializable {
      */
     public Long getId() {
         return id;
-    }
-
-    /**
-     * Gets the encrypted identifier for use in links and request parameters.
-     *
-     * @return encrypted court site identifier
-     */
-    @JsonIgnore
-    public String getIdentifier() {
-        return INSTANCE.encryptData(id.toString());
     }
 
     /**

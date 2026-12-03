@@ -214,11 +214,14 @@ abstract class ShowCduTest extends TestCdus {
         mockCduPageStateHolder.setCdus(cdus);
         mockCduPageStateHolder.setCdus(null);
         expectLastCall();
+        mockCduPageStateHolder.setCdu(cdu);
+        expectLastCall();
         expectSetModelCduList();
         replay(mockCduPageStateHolder);
         expectCduSearchValidator(capturedCommand, capturedErrors, true);
         expect(mockCduService.getCdusBySiteID(cdu.getXhibitCourtSiteId())).andReturn(cdus);
         replay(mockCduService);
+        expectCduSearchSelectedValidator(capturedCommand, capturedErrors, true);
 
         // Perform the test
         final MvcResult results = mockMvc.perform(get(mappingNameCdusUrl).param("dashboardSearch", "true")
@@ -232,11 +235,13 @@ abstract class ShowCduTest extends TestCdus {
             NOT_EQUAL);
         assertEquals(capturedCommand.getValue().getSelectedMacAddress(), cdu.getMacAddress(),
             NOT_EQUAL);
+        assertEquals(cdu, results.getModelAndView().getModelMap().get("cdu"), NOT_EQUAL);
 
         // Verify the expected mocks were called
         verify(mockLocalProxyService);
         verify(mockCduPageStateHolder);
         verify(mockCduSearchValidator);
+        verify(mockCduSearchSelectedValidator);
         verify(mockCduService);
     }
 
