@@ -141,7 +141,7 @@
 														</c:otherwise>
 													</c:choose>
 
-												    <c:set var="courtSiteId"><spring:eval expression="courtSite.id"/></c:set>
+												    <c:set var="courtSiteId"><spring:eval expression="courtSite.identifier"/></c:set>
 
 											   		<div id="header<c:out value="${courtSiteId}"/>" class="panel ${panelStyle}">
 														<div class="panel-heading">
