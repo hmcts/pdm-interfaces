@@ -16,6 +16,7 @@ import static org.easymock.EasyMock.replay;
 import static org.easymock.EasyMock.verify;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 /**
@@ -26,6 +27,49 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @ExtendWith(EasyMockExtension.class)
 @SuppressWarnings("PMD.LawOfDemeter")
 class CduShowAmendTest extends UpdateCduTest {
+
+    /**
+     * Test search for dashboard CDU when the selected CDU is not in the returned list.
+     *
+     * @throws Exception the exception
+     */
+    @Test
+    void testSearchForCduDashboardSelectedCduNotFound() throws Exception {
+        final Capture<CduSearchCommand> capturedCommand = newCapture();
+        final Capture<BindingResult> capturedErrors = newCapture();
+
+        expect(mockLocalProxyService.getXhibitCourtSitesWithLocalProxy()).andReturn(sites);
+        replay(mockLocalProxyService);
+        mockCduPageStateHolder.setSites(sites);
+        expectLastCall();
+        mockCduPageStateHolder.setCduSearchCommand(capture(capturedCommand));
+        expectLastCall();
+        mockCduPageStateHolder.setCdus(cdus);
+        expectLastCall();
+        mockCduPageStateHolder.setCdus(null);
+        expectLastCall();
+        mockCduPageStateHolder.setCdu(null);
+        expectLastCall();
+        expectSetModelCduList();
+        replay(mockCduPageStateHolder);
+        expectCduSearchValidator(capturedCommand, capturedErrors, true);
+        expect(mockCduService.getCdusBySiteID(cdu.getXhibitCourtSiteId())).andReturn(cdus);
+        replay(mockCduService);
+        expectCduSearchSelectedValidator(capturedCommand, capturedErrors, true);
+
+        final MvcResult results = mockMvc.perform(get(mappingNameCdusUrl)
+            .param("dashboardSearch", "true")
+            .param(SELECTED_MAC_ADDRESS, "missing-mac-address")
+            .param(XHIBIT_COURTSITE_ID, cdu.getXhibitCourtSiteId().toString())).andReturn();
+
+        assertViewName(results, viewNameCdus);
+        assertFalse(results.getModelAndView().getModelMap().containsKey("cdu"), TRUE);
+        verify(mockLocalProxyService);
+        verify(mockCduPageStateHolder);
+        verify(mockCduSearchValidator);
+        verify(mockCduSearchSelectedValidator);
+        verify(mockCduService);
+    }
 
     /**
      * Test show amend cdu.
