@@ -1,7 +1,9 @@
 package uk.gov.hmcts.pdm.publicdisplay.manager.web.dashboard;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.test.web.servlet.MvcResult;
 import uk.gov.hmcts.pdm.publicdisplay.manager.dto.DashboardCourtSiteDto;
+import uk.gov.hmcts.pdm.publicdisplay.manager.web.proxies.LocalProxySearchCommand;
 
 import static org.easymock.EasyMock.expect;
 import static org.easymock.EasyMock.expectLastCall;
@@ -9,12 +11,15 @@ import static org.easymock.EasyMock.replay;
 import static org.easymock.EasyMock.verify;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 /**
  * The Class DashboardControllerCourtSiteTest.
  *
  * @author boparaij
  */
+@SuppressWarnings("PMD.LawOfDemeter")
 class DashboardControllerCourtSiteTest extends DashboardControllerTest {
 
     /**
@@ -71,5 +76,27 @@ class DashboardControllerCourtSiteTest extends DashboardControllerTest {
         assertEquals(results, testXhibitCourtSitesDashboard, NOT_EQUAL);
 
         verify(mockLocalProxyService);
+    }
+
+    /**
+     * Test search local proxy.
+     *
+     * @throws Exception the exception
+     */
+    @Test
+    void testSearchLocalProxy() throws Exception {
+        final MvcResult results = mockMvc.perform(
+            post(mappingNameSearch).param("xhibitCourtSiteId", XHIBIT_COURT_SITE_ID.toString())
+                .param("selectedMacAddress", ""))
+            .andReturn();
+
+        assertViewName(results, "proxies/view_localproxy");
+        assertEquals("true", results.getModelAndView().getModelMap().get("dashboardSearch"),
+            NOT_EQUAL);
+
+        final Object searchCommand = results.getFlashMap().get("localProxySearchCommand");
+        assertTrue(searchCommand instanceof LocalProxySearchCommand, FALSE);
+        assertEquals(XHIBIT_COURT_SITE_ID,
+            ((LocalProxySearchCommand) searchCommand).getXhibitCourtSiteId(), NOT_EQUAL);
     }
 }
