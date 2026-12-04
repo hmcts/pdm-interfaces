@@ -59,8 +59,9 @@ class CduShowAmendTest extends UpdateCduTest {
 
         final MvcResult results = mockMvc.perform(get(mappingNameCdusUrl)
             .param("dashboardSearch", "true")
-            .param(SELECTED_MAC_ADDRESS, "missing-mac-address")
-            .param(XHIBIT_COURTSITE_ID, cdu.getXhibitCourtSiteId().toString())).andReturn();
+            .param("dashboardSelectedMacAddress", "missing-mac-address")
+            .param("dashboardXhibitCourtSiteId", cdu.getXhibitCourtSiteId().toString()))
+            .andReturn();
 
         assertViewName(results, viewNameCdus);
         assertFalse(results.getModelAndView().getModelMap().containsKey("cdu"), TRUE);

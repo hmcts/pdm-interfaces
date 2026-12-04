@@ -36,6 +36,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import uk.gov.hmcts.pdm.publicdisplay.common.exception.XpdmException;
@@ -63,9 +64,15 @@ public class CdusController extends CduRegistrationController {
      */
     @RequestMapping(value = VIEW_CDU, method = RequestMethod.GET, params = "dashboardSearch")
     public ModelAndView searchForCduFromDashboard(final CduSearchCommand cduSearchCommand,
-        final BindingResult result, final ModelAndView model) {
+        final BindingResult result,
+        @RequestParam("dashboardXhibitCourtSiteId") final Long xhibitCourtSiteId,
+        @RequestParam("dashboardSelectedMacAddress") final String selectedMacAddress,
+        final ModelAndView model) {
         final String methodName = "searchForCduFromDashboard";
         LOGGER.info(THREE_PARAMS, METHOD, methodName, STARTS);
+
+        cduSearchCommand.setXhibitCourtSiteId(xhibitCourtSiteId);
+        cduSearchCommand.setSelectedMacAddress(selectedMacAddress);
 
         // Set the model and view for the cdu search
         setModelForCduSearch(cduSearchCommand, result, model, false);

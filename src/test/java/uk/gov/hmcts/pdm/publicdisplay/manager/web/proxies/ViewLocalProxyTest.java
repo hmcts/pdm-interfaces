@@ -118,7 +118,8 @@ abstract class ViewLocalProxyTest extends LocalProxyTestInitializer {
 
         // Perform the test
         final MvcResult results = mockMvc.perform(
-            get(mappingNameLocalProxyUrl).param(XHIBIT_COURTSITE_ID, XHIBIT_COURT_SITE_ID.toString())
+            get(mappingNameLocalProxyUrl)
+                .param("dashboardXhibitCourtSiteId", XHIBIT_COURT_SITE_ID.toString())
                 .param("dashboardSearch", "true"))
             .andReturn();
 
