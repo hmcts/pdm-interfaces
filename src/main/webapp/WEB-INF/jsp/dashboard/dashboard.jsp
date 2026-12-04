@@ -100,7 +100,7 @@
 
 				<form:form id="cduSearchCommand" action="${context}/dashboard/search" method="post">
 					<input type="hidden" id="xhibitCourtSiteId" name="xhibitCourtSiteId" />
-					<input type="hidden" id="selectedMacAddress" name="selectedMacAddress" />
+					<input type="hidden" id="selectedCduNumber" name="selectedCduNumber" />
 				</form:form>
 
 				<div class="row">

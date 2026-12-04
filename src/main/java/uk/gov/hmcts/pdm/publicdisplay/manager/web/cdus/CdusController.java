@@ -66,22 +66,45 @@ public class CdusController extends CduRegistrationController {
     public ModelAndView searchForCduFromDashboard(final CduSearchCommand cduSearchCommand,
         final BindingResult result,
         @RequestParam("dashboardXhibitCourtSiteId") final Long xhibitCourtSiteId,
-        @RequestParam("dashboardSelectedMacAddress") final String selectedMacAddress,
+        @RequestParam("dashboardSelectedCduNumber") final String selectedCduNumber,
         final ModelAndView model) {
         final String methodName = "searchForCduFromDashboard";
         LOGGER.info(THREE_PARAMS, METHOD, methodName, STARTS);
 
         cduSearchCommand.setXhibitCourtSiteId(xhibitCourtSiteId);
-        cduSearchCommand.setSelectedMacAddress(selectedMacAddress);
 
         // Set the model and view for the cdu search
         setModelForCduSearch(cduSearchCommand, result, model, false);
 
+        final CduDto selectedCdu = findCduByNumber(selectedCduNumber);
+        if (selectedCdu != null) {
+            cduSearchCommand.setSelectedMacAddress(selectedCdu.getMacAddress());
+        } else {
+            cduSearchCommand.setSelectedMacAddress(selectedCduNumber);
+        }
         loadDashboardCdu(cduSearchCommand, result, model);
         model.addObject(COMMAND, cduSearchCommand);
 
         LOGGER.info(THREE_PARAMS, METHOD, methodName, ENDS);
         return model;
+    }
+
+    /**
+     * Finds a CDU in the list loaded for the selected court site.
+     *
+     * @param cduNumber the CDU number
+     * @return the matching CDU or null
+     */
+    private CduDto findCduByNumber(final String cduNumber) {
+        if (StringUtils.isBlank(cduNumber) || cduPageStateHolder.getCdus() == null) {
+            return null;
+        }
+        for (CduDto cdu : cduPageStateHolder.getCdus()) {
+            if (cduNumber.equals(cdu.getCduNumber())) {
+                return cdu;
+            }
+        }
+        return null;
     }
 
     /**

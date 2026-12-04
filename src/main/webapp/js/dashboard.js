@@ -59,9 +59,9 @@ $(document).ready(function () {
 		console.log('Click event for search');
 		
 		var courtSite = $(this).attr('data-search-1');
-		var macAddress = $(this).attr('data-search-2');
+		var cduNumber = $(this).attr('data-search-2');
 		
-		search(courtSite, macAddress);
+		search(courtSite, cduNumber);
 		return false;
 	});
 
@@ -208,7 +208,7 @@ $(document).ready(function () {
 			// Add the text
 			var cduOutput = $(document.createElement('a')).attr('href','#').appendTo(cduLine);
 			cduOutput.attr('data-search-1',courtSite);
-			cduOutput.attr('data-search-2',cdu.identifier);
+			cduOutput.attr('data-search-2',cdu.cduNumber);
 			var cduLabel = " " + cdu.cduNumber + " - " + cdu.location + " ";
 			if (cdu.offlineIndicator == 'Y') {
 				cduLabel += "(Known Offline)";
@@ -260,12 +260,12 @@ $(document).ready(function () {
 		console.log('refreshCourtSiteError - ends');
 	}
 
-	function search(courtSite, macAddress)
+	function search(courtSite, cduNumber)
 	{
 		console.log('search - starts');
 		
 		$('#xhibitCourtSiteId').val(courtSite);
-		$('#selectedMacAddress').val(macAddress);
+		$('#selectedCduNumber').val(cduNumber);
 		$('#cduSearchCommand').submit();		
 		
 		console.log('search - ends');
