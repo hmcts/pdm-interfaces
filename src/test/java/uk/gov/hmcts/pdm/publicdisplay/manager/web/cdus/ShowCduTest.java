@@ -226,7 +226,7 @@ abstract class ShowCduTest extends TestCdus {
         // Perform the test
         final MvcResult results = mockMvc.perform(get(mappingNameCdusUrl)
             .param("dashboardSearch", "true")
-            .param("dashboardSelectedMacAddress", cdu.getMacAddress())
+            .param("dashboardSelectedCduNumber", cdu.getCduNumber())
             .param("dashboardXhibitCourtSiteId", cdu.getXhibitCourtSiteId().toString()))
             .andReturn();
 
@@ -283,7 +283,7 @@ abstract class ShowCduTest extends TestCdus {
         // Perform the test
         final MvcResult results = mockMvc.perform(get(mappingNameCdusUrl)
             .param("dashboardSearch", "true")
-            .param("dashboardSelectedMacAddress", cdu.getMacAddress())
+            .param("dashboardSelectedCduNumber", cdu.getCduNumber())
             .param("dashboardXhibitCourtSiteId", cdu.getXhibitCourtSiteId().toString()))
             .andReturn();
 
@@ -330,7 +330,7 @@ abstract class ShowCduTest extends TestCdus {
         // Perform the test
         final MvcResult results = mockMvc.perform(get(mappingNameCdusUrl)
             .param("dashboardSearch", "true")
-            .param("dashboardSelectedMacAddress", cdu.getMacAddress())
+            .param("dashboardSelectedCduNumber", cdu.getCduNumber())
             .param("dashboardXhibitCourtSiteId", cdu.getXhibitCourtSiteId().toString()))
             .andReturn();
 

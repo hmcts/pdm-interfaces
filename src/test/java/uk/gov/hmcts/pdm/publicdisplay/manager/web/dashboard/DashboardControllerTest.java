@@ -64,8 +64,8 @@ abstract class DashboardControllerTest extends AbstractJUnit {
     /** The Constant XHIBIT_COURT_SITE_ID. */
     protected static final Long XHIBIT_COURT_SITE_ID = 1L;
 
-    /** The Constant MACADDRESS. */
-    protected static final String MACADDRESS = "00:11:22:33:44:55";
+    /** The Constant CDU_NUMBER. */
+    protected static final String CDU_NUMBER = "CDU_1";
 
     protected static final String NOT_EQUAL = "Not equal";
 
@@ -176,7 +176,7 @@ abstract class DashboardControllerTest extends AbstractJUnit {
         // Perform the test
         final MvcResult results = mockMvc.perform(
             post(mappingNameSearch).param("xhibitCourtSiteId", XHIBIT_COURT_SITE_ID.toString())
-                .param("selectedMacAddress", MACADDRESS))
+                .param("selectedCduNumber", CDU_NUMBER))
             .andReturn();
 
         // Assert that the objects are as expected
@@ -186,8 +186,8 @@ abstract class DashboardControllerTest extends AbstractJUnit {
         assertEquals(XHIBIT_COURT_SITE_ID.toString(),
             results.getModelAndView().getModelMap().get("dashboardXhibitCourtSiteId"),
             NOT_EQUAL);
-        assertEquals(MACADDRESS,
-            results.getModelAndView().getModelMap().get("dashboardSelectedMacAddress"),
+        assertEquals(CDU_NUMBER,
+            results.getModelAndView().getModelMap().get("dashboardSelectedCduNumber"),
             NOT_EQUAL);
     }
 

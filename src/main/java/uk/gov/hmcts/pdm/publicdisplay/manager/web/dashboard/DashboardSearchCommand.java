@@ -9,8 +9,8 @@ public class DashboardSearchCommand implements Serializable {
     /** The numeric court site identifier. */
     private Long xhibitCourtSiteId;
 
-    /** The raw MAC address selected on the dashboard. */
-    private String selectedMacAddress;
+    /** The CDU number selected on the dashboard. */
+    private String selectedCduNumber;
 
     /**
      * Gets the court site identifier.
@@ -31,20 +31,20 @@ public class DashboardSearchCommand implements Serializable {
     }
 
     /**
-     * Gets the selected MAC address.
+     * Gets the selected CDU number.
      *
-     * @return the selected MAC address
+     * @return the selected CDU number
      */
-    public String getSelectedMacAddress() {
-        return selectedMacAddress;
+    public String getSelectedCduNumber() {
+        return selectedCduNumber;
     }
 
     /**
-     * Sets the selected MAC address.
+     * Sets the selected CDU number.
      *
-     * @param selectedMacAddress the selected MAC address
+     * @param selectedCduNumber the selected CDU number
      */
-    public void setSelectedMacAddress(final String selectedMacAddress) {
-        this.selectedMacAddress = selectedMacAddress;
+    public void setSelectedCduNumber(final String selectedCduNumber) {
+        this.selectedCduNumber = selectedCduNumber;
     }
 }

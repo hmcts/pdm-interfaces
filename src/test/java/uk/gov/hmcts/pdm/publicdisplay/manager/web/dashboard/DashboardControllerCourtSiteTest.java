@@ -1,8 +1,6 @@
 package uk.gov.hmcts.pdm.publicdisplay.manager.web.dashboard;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MvcResult;
 import uk.gov.hmcts.pdm.publicdisplay.common.exception.RestException;
 import uk.gov.hmcts.pdm.publicdisplay.manager.dto.DashboardCourtSiteDto;
@@ -112,7 +110,7 @@ class DashboardControllerCourtSiteTest extends DashboardControllerTest {
     void testSearchLocalProxy() throws Exception {
         final MvcResult results = mockMvc.perform(
             post(mappingNameSearch).param("xhibitCourtSiteId", XHIBIT_COURT_SITE_ID.toString())
-                .param("selectedMacAddress", ""))
+                .param("selectedCduNumber", ""))
             .andReturn();
 
         assertViewName(results, "proxies/view_localproxy");
@@ -125,30 +123,24 @@ class DashboardControllerCourtSiteTest extends DashboardControllerTest {
     }
 
     /**
-     * Test search CDU with an invalid encrypted identifier.
+     * Test search CDU with an invalid CDU number.
      *
      * @throws Exception the exception
      */
     @Test
-    void testSearchCduWithInvalidEncryptedIdentifier() throws Exception {
-        final String invalidIdentifier = "not-a-valid-encrypted-value";
-        SecurityContextHolder.getContext().setAuthentication(
-            new UsernamePasswordAuthenticationToken("test-user", "password"));
-        try {
-            final MvcResult results = mockMvc.perform(
-                post(mappingNameSearch).param("xhibitCourtSiteId", XHIBIT_COURT_SITE_ID.toString())
-                    .param("selectedMacAddress", invalidIdentifier))
-                .andReturn();
+    void testSearchCduWithInvalidCduNumber() throws Exception {
+        final String invalidCduNumber = "not-a-valid-cdu-number";
+        final MvcResult results = mockMvc.perform(
+            post(mappingNameSearch).param("xhibitCourtSiteId", XHIBIT_COURT_SITE_ID.toString())
+                .param("selectedCduNumber", invalidCduNumber))
+            .andReturn();
 
-            assertViewName(results, viewNameCdus);
-            assertEquals(XHIBIT_COURT_SITE_ID.toString(),
-                results.getModelAndView().getModelMap().get("dashboardXhibitCourtSiteId"),
-                NOT_EQUAL);
-            assertEquals(invalidIdentifier,
-                results.getModelAndView().getModelMap().get("dashboardSelectedMacAddress"),
-                NOT_EQUAL);
-        } finally {
-            SecurityContextHolder.clearContext();
-        }
+        assertViewName(results, viewNameCdus);
+        assertEquals(XHIBIT_COURT_SITE_ID.toString(),
+            results.getModelAndView().getModelMap().get("dashboardXhibitCourtSiteId"),
+            NOT_EQUAL);
+        assertEquals(invalidCduNumber,
+            results.getModelAndView().getModelMap().get("dashboardSelectedCduNumber"),
+            NOT_EQUAL);
     }
 }

@@ -23,8 +23,6 @@
 
 package uk.gov.hmcts.pdm.publicdisplay.manager.dto;
 
-import uk.gov.hmcts.pdm.publicdisplay.manager.security.EncryptDecryptUtility;
-
 import java.util.List;
 
 
@@ -57,8 +55,6 @@ public class DashboardCduDto {
 
     /** The offline indicator (Y or N). */
     private Character offlineIndicator;
-
-    private static final EncryptDecryptUtility INSTANCE = EncryptDecryptUtility.INSTANCE;
 
     /**
      * getCduNumber.
@@ -103,16 +99,6 @@ public class DashboardCduDto {
      */
     public String getMacAddress() {
         return macAddress;
-    }
-
-    /**
-     * Additional getter for returning unique encrypted identifier where it is used for selection
-     * purposes, rather than for display on the page, to prevent user submitting their own.
-     * 
-     * @return unique encrypted identifier
-     */
-    public String getIdentifier() {
-        return INSTANCE.encryptData(macAddress);
     }
 
     /**
